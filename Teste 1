@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controle Financeiro</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f6f9;
+      color: #333;
+      max-width: 500px;
+      margin: 30px auto;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #0077cc;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    input, select, button {
+      padding: 10px;
+      font-size: 1em;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      background: #0077cc;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #005fa3;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border-bottom: 1px solid #ccc;
+      padding: 8px;
+      text-align: left;
+    }
+
+    .positivo { color: green; }
+    .negativo { color: red; }
+
+    .total {
+      margin-top: 15px;
+      font-weight: bold;
+      text-align: right;
+      font-size: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <h1>💰 Controle Financeiro</h1>
+
+  <form id="form">
+    <input type="text" id="descricao" placeholder="Descrição (ex: mercado, salário)" required>
+    <input type="number" id="valor" placeholder="Valor" step="0.01" required>
+    <select id="tipo">
+      <option value="entrada">Entrada</option>
+      <option value="saida">Saída</option>
+    </select>
+    <button type="submit">Adicionar</button>
+  </form>
+
+  <table id="tabela">
+    <thead>
+      <tr>
+        <th>Descrição</th>
+        <th>Valor</th>
+        <th>Tipo</th>
+        <th>Ação</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div class="total" id="total">Saldo: R$ 0,00</div>
+
+  <script>
+    const form = document.getElementById('form');
+    const tabela = document.querySelector('#tabela tbody');
+    const total = document.getElementById('total');
+
+    let transacoes = JSON.parse(localStorage.getItem('transacoes')) || [];
+
+    function atualizarTabela() {
+      tabela.innerHTML = '';
+      let saldo = 0;
+
+      transacoes.forEach((t, index) => {
+        const linha = document.createElement('tr');
+        linha.innerHTML = `
+          <td>${t.descricao}</td>
+          <td class="${t.tipo === 'entrada' ? 'positivo' : 'negativo'}">
+            R$ ${Number(t.valor).toFixed(2)}
+          </td>
+          <td>${t.tipo}</td>
+          <td><button onclick="remover(${index})">🗑️</button></td>
+        `;
+        tabela.appendChild(linha);
+
+        saldo += t.tipo === 'entrada' ? Number(t.valor) : -Number(t.valor);
+      });
+
+      total.textContent = `Saldo: R$ ${saldo.toFixed(2)}`;
+      localStorage.setItem('transacoes', JSON.stringify(transacoes));
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const descricao = document.getElementById('descricao').value;
+      const valor = parseFloat(document.getElementById('valor').value);
+      const tipo = document.getElementById('tipo').value;
+
+      transacoes.push({ descricao, valor, tipo });
+      form.reset();
+      atualizarTabela();
+    });
+
+    function remover(index) {
+      transacoes.splice(index, 1);
+      atualizarTabela();
+    }
+
+    atualizarTabela();
+  </script>
+</body>
+</html>
